@@ -100,7 +100,7 @@ class ExampleApp(QtGui.QMainWindow, ui_main.Ui_MainWindow):
 
             #=============================================================================
             #Complete and uncomment the following 2 lines when ready:)
-            self.peak_idx_array   = self.getPeakIdxs(self.ear.fft, threshold=0.30 * self.maxFFT) #np.array([])  #Hint: use getPeakIdxs here, threshold should be a chosen fraction of maxFFT
+            self.peak_idx_array   = self.getPeakIdxs(self.ear.fft, threshold=0.25 * self.maxFFT) #np.array([])  #Hint: use getPeakIdxs here, threshold should be a chosen fraction of maxFFT
             self.peak_frequencies = np.array([])  #Hint: freqz values are in fftx
             for i in self.peak_idx_array:
                 freq = self.ear.fftx[i]
@@ -109,7 +109,7 @@ class ExampleApp(QtGui.QMainWindow, ui_main.Ui_MainWindow):
             #print(self.peak_frequencies)   #examine the peak_frequencies and compare to the exact values in freqz2label
                                             #accordingly set the "plusminus" parameter in call to setColorsOfLabels()
 
-            self.setColorsOfLabels(30.0)     #set the value of the tolerance band (=plusminus) here
+            self.setColorsOfLabels(35.0)     #set the value of the tolerance band (=plusminus) here
            #=============================================================================
 
         QtCore.QTimer.singleShot(1, self.update) # QUICKLY repeat
