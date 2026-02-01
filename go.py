@@ -45,28 +45,36 @@ class ExampleApp(QtGui.QMainWindow, ui_main.Ui_MainWindow):
 
     #=============================================================================
     def compareFrequencies (self, frequencytuple, comparisonfrequecies, plusminus):
-        return  False
+        # Prüfe direkte Zuordnung: freq[0] == comp[0] und freq[1] == comp[1]
+        direct_match = (np.abs(frequencytuple[0] - comparisonfrequecies[0]) <= plusminus and
+                        np.abs(frequencytuple[1] - comparisonfrequecies[1]) <= plusminus)
+
+        # Prüfe gekreuzte Zuordnung: freq[0] == comp[1] und freq[1] == comp[0]
+        crossed_match = (np.abs(frequencytuple[0] - comparisonfrequecies[1]) <= plusminus and
+                         np.abs(frequencytuple[1] - comparisonfrequecies[0]) <= plusminus)
+
+        return direct_match or crossed_match
 
     def getPeakIdxs(self, data, threshold):
         """
         Findet lokale Maxima (Peaks) in einem 1D-Array.
-        
+
         Args:
             data: 1D numpy Array mit den Datenpunkten
             threshold: Schwellenwert - Peaks unter diesem Wert werden ignoriert
-        
+
         Returns:
             np.ndarray: Array mit den Indizes der gefundenen Peaks
         """
         if len(data) < 3:
             return np.array([])
-        
+
         peak_indices = []
         for i in range(1, len(data) - 1):
             if data[i] > data[i - 1] and data[i] > data[i + 1]:
                 if data[i] >= threshold:
                     peak_indices.append(i)
-        
+
         return np.array(peak_indices)
     #=============================================================================
 
@@ -80,7 +88,10 @@ class ExampleApp(QtGui.QMainWindow, ui_main.Ui_MainWindow):
                 self.maxFFT=np.max(np.abs(self.ear.fft))
                 #self.grFFT.plotItem.setRange(yRange=[0,self.maxFFT])
                 self.grFFT.plotItem.setRange(yRange=[0,1])
-            self.pbLevel.setValue(int(1000*pcmMax/self.maxPCM))
+            if self.maxPCM > 0:
+                level_value = int(1000.0 * float(pcmMax) / float(self.maxPCM))
+                self.pbLevel.setValue(level_value)
+
             pen=pyqtgraph.mkPen(color='b')
             self.grPCM.plot(self.ear.datax,self.ear.data,pen=pen,clear=True)
             pen=pyqtgraph.mkPen(color='r')
@@ -89,13 +100,17 @@ class ExampleApp(QtGui.QMainWindow, ui_main.Ui_MainWindow):
 
             #=============================================================================
             #Complete and uncomment the following 2 lines when ready:)
-            self.peak_idx_array   = np.array([])  #Hint: use getPeakIdxs here, threshold should be a chosen fraction of maxFFT
+            self.peak_idx_array   = self.getPeakIdxs(self.ear.fft, threshold=0.30 * self.maxFFT) #np.array([])  #Hint: use getPeakIdxs here, threshold should be a chosen fraction of maxFFT
             self.peak_frequencies = np.array([])  #Hint: freqz values are in fftx
-            #print(self.peak_frequencies)  #examine the peak_frequencies and compare to the exact values in freqz2label
-                                           #accordingly set the "plusminus" parameter in call to setColorsOfLabels()
+            for i in self.peak_idx_array:
+                freq = self.ear.fftx[i]
+                self.peak_frequencies = np.append(self.peak_frequencies, freq)
 
-            self.setColorsOfLabels(0.)     #set the value of the tolerance band (=plusminus) here
-            #=============================================================================
+            #print(self.peak_frequencies)   #examine the peak_frequencies and compare to the exact values in freqz2label
+                                            #accordingly set the "plusminus" parameter in call to setColorsOfLabels()
+
+            self.setColorsOfLabels(30.0)     #set the value of the tolerance band (=plusminus) here
+           #=============================================================================
 
         QtCore.QTimer.singleShot(1, self.update) # QUICKLY repeat
 
